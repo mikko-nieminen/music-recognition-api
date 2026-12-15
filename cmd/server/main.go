@@ -1,28 +1,3 @@
-//package main
-//
-//import (
-//	"fmt"
-//	"log"
-//
-//	audd "github.com/AudDMusic/audd-go"
-//)
-//
-//func main() {
-//	client := audd.NewClient("test")
-//	defer client.Close()
-//
-//	result, err := client.Recognize("./Schiller.mp3", nil)
-//
-//	if err != nil {
-//		log.Fatal(err)
-//	}
-//	if result == nil {
-//		fmt.Println("no match")
-//		return
-//	}
-//	fmt.Printf("%s — %s (%s)\n", result.Artist, result.Title, result.ReleaseDate)
-//}
-
 package main
 
 import (
@@ -36,6 +11,8 @@ import (
 	"os/signal"
 	"sync"
 	"time"
+
+	//"github.com/AudDMusic/audd-go"
 
 	"github.com/mikko-nieminen/music-recognition-api/internal/app"
 	"github.com/mikko-nieminen/music-recognition-api/internal/logging"
@@ -53,8 +30,12 @@ func run(ctx context.Context, stderr io.Writer) error {
 	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt)
 	defer cancel()
 
-	logger := logging.New()
+	//auddClient := audd.NewClient("test")
+	//defer auddClient.Close()
 
+	logger := logging.New(logging.LevelDebug)
+
+	//srv := app.NewServer(logger, auddClient)
 	srv := app.NewServer(logger)
 
 	httpServer := &http.Server{
@@ -63,15 +44,13 @@ func run(ctx context.Context, stderr io.Writer) error {
 	}
 
 	go func() {
-		logger.Info("listening on %s\n", httpServer.Addr)
+		logger.Info("Server listening on ", "addr", httpServer.Addr)
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			fmt.Fprintf(stderr, "error listening and serving: %s\n", err)
 		}
 	}()
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		<-ctx.Done()
 		// make a new context for the Shutdown
 		shutdownCtx := context.Background()
@@ -80,7 +59,7 @@ func run(ctx context.Context, stderr io.Writer) error {
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
 			fmt.Fprintf(stderr, "error shutting down http server: %s\n", err)
 		}
-	}()
+	})
 	wg.Wait()
 
 	return nil

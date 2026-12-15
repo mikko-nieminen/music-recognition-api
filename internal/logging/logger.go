@@ -3,6 +3,16 @@ package logging
 import (
 	"log/slog"
 	"os"
+	"strings"
+)
+
+type LogLevel string
+
+const (
+	LevelDebug LogLevel = "DEBUG"
+	LevelInfo  LogLevel = "INFO"
+	LevelWarn  LogLevel = "WARN"
+	LevelError LogLevel = "ERROR"
 )
 
 // Logger wraps slog.Logger with a small, convenient API.
@@ -10,12 +20,25 @@ type Logger struct {
 	logger *slog.Logger
 }
 
-func New() *Logger {
+func New(level LogLevel) *Logger {
 	handler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
+		Level: parseLevel(level),
 	})
 	return &Logger{
 		logger: slog.New(handler),
+	}
+}
+
+func parseLevel(l LogLevel) slog.Level {
+	switch strings.ToUpper(string(l)) {
+	case "DEBUG":
+		return slog.LevelDebug
+	case "WARN", "WARNING":
+		return slog.LevelWarn
+	case "ERROR":
+		return slog.LevelError
+	default:
+		return slog.LevelInfo
 	}
 }
 
