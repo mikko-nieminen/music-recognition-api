@@ -1,0 +1,8 @@
+.idea/
+.github/
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+LICENSE
