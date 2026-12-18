@@ -11,7 +11,7 @@ import (
 )
 
 func TestHandleHealth(t *testing.T) {
-	logger := logging.New()
+	logger := logging.New(logging.LevelDebug)
 	handler := handleHealth(logger)
 
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
