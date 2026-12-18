@@ -12,31 +12,43 @@ import (
 	"sync"
 	"time"
 
-	//"github.com/AudDMusic/audd-go"
+	"github.com/AudDMusic/audd-go"
 
 	"github.com/mikko-nieminen/music-recognition-api/internal/app"
 	"github.com/mikko-nieminen/music-recognition-api/internal/logging"
 )
 
+const envAuddAPIToken = "AUDD_API_TOKEN"
+
+var errMissingAuddToken = errors.New("env. variable AUDD_API_TOKEN is required")
+
 func main() {
 	ctx := context.Background()
-	if err := run(ctx, os.Stderr); err != nil {
+	if err := run(ctx, os.Getenv, os.Stderr); err != nil {
 		fmt.Fprintf(os.Stderr, "%s\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, stderr io.Writer) error {
+func run(ctx context.Context, getenv func(string) string, stderr io.Writer) error {
+	token, err := auddAPIToken(getenv)
+	if err != nil {
+		return err
+	}
+
+	// Check token is valid
+	auddClient, err := audd.NewClientStrict(token)
+	if err != nil {
+		return err
+	}
+	defer auddClient.Close()
+
 	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt)
 	defer cancel()
 
-	//auddClient := audd.NewClient("test")
-	//defer auddClient.Close()
-
 	logger := logging.New(logging.LevelDebug)
 
-	//srv := app.NewServer(logger, auddClient)
-	srv := app.NewServer(logger)
+	srv := app.NewServer(logger, auddClient)
 
 	httpServer := &http.Server{
 		Addr:    net.JoinHostPort("0.0.0.0", "8080"),
@@ -52,10 +64,8 @@ func run(ctx context.Context, stderr io.Writer) error {
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		<-ctx.Done()
-		// make a new context for the Shutdown
-		shutdownCtx := context.Background()
-		shutdownCtx, cancel := context.WithTimeout(shutdownCtx, 10*time.Second)
-		defer cancel()
+		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer shutdownCancel()
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
 			fmt.Fprintf(stderr, "error shutting down http server: %s\n", err)
 		}
@@ -63,4 +73,12 @@ func run(ctx context.Context, stderr io.Writer) error {
 	wg.Wait()
 
 	return nil
+}
+
+func auddAPIToken(getenv func(string) string) (string, error) {
+	token := getenv(envAuddAPIToken)
+	if token == "" {
+		return "", errMissingAuddToken
+	}
+	return token, nil
 }
