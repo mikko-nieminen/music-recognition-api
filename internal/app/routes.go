@@ -3,14 +3,15 @@ package app
 import (
 	"net/http"
 
+	"github.com/AudDMusic/audd-go"
 	"github.com/mikko-nieminen/music-recognition-api/internal/logging"
 )
 
-func addRoutes(mux *http.ServeMux, logger *logging.Logger) {
+func addRoutes(mux *http.ServeMux, logger *logging.Logger, audd *audd.Client) {
 	logger.Debug("addRoutes()")
 
-	mux.Handle("/health", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	}))
 	mux.Handle("/", http.NotFoundHandler())
+	mux.Handle("/health", handleHealth(logger))
+
+	//mux.Handle("/v1/recognize", handleRecognize(logger, audd))
 }
