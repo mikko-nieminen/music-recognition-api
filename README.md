@@ -1,6 +1,7 @@
 # music-recognition-api
 
 [![CI](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/CI.yaml/badge.svg)](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/CI.yaml?query=branch%3Amain)
+[![Test](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/Test.yaml/badge.svg)](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/Test.yaml?query=branch%3Amain)
 
 HTTP API that identifies a recording from an uploaded audio file. Recognition is performed by [AudD](https://audd.io) through [`github.com/AudDMusic/audd-go`](https://github.com/AudDMusic/audd-go).
 

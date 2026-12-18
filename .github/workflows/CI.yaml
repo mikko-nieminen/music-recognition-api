@@ -33,9 +33,6 @@ jobs:
       - name: Build
         run: go build -v ./...
 
-      - name: Lint
-        run: go vet ./...
-
   build-image:
     name: Build container image
     runs-on: ubuntu-latest
