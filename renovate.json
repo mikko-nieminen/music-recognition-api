@@ -1,6 +1,32 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  "extends": ["config:recommended"],
+  "enabledManagers": ["dockerfile", "github-actions", "gomod"],
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    {
+      "description": "Maintain minor and patch releases only",
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Automatically merge minor and patch dependency updates",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Skip module updates that need a newer Go than go.mod",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["require"],
+      "constraintsFiltering": "strict"
+    },
+    {
+      "description": "Keep the go directive and the Dockerfile golang image on the same release",
+      "matchManagers": ["gomod", "dockerfile"],
+      "matchPackageNames": ["go", "golang"],
+      "groupName": "Go toolchain",
+      "groupSlug": "go-toolchain",
+      "rangeStrategy": "bump"
+    }
   ]
 }
