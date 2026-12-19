@@ -3,7 +3,7 @@
 [![CI](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/CI.yaml/badge.svg)](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/CI.yaml?query=branch%3Amain)
 [![Test](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/Test.yaml/badge.svg)](https://github.com/mikko-nieminen/music-recognition-api/actions/workflows/Test.yaml?query=branch%3Amain)
 
-HTTP API that identifies a recording from an uploaded audio file. Recognition is performed by [AudD](https://audd.io) through [`github.com/AudDMusic/audd-go`](https://github.com/AudDMusic/audd-go).
+HTTP API that identifies a recording from an uploaded audio file. Recognition is performed by [AudD](https://audd.io) through [AudD Go SDK](https://github.com/AudDMusic/audd-go).
 
 ## Requirements
 
@@ -17,7 +17,7 @@ export AUDD_API_TOKEN="your-token"
 go run ./cmd/server
 ```
 
-Startup fails when `AUDD_API_TOKEN` is empty. The token is read only from that variable.
+Server startup fails if `AUDD_API_TOKEN` is empty. 
 
 ## Configuration
 
@@ -47,13 +47,19 @@ Accepts `multipart/form-data` with one audio file field named `file`.
 curl -sS -F "file=@/path/to/audio.mp3" http://localhost:8080/v1/recognize
 ```
 
-A match is returned as JSON. A missing `file` field returns an error.
+A match returns JSON. Empty fields are omitted.
 
 ```json
-{"artist":"Artist Name","title":"Track Title","album":"Album Name"}
+{"artist":"Artist Name","title":"Track Title","releaseDate":"1999-10-26"}
 ```
 
-Any method other than `POST` receives `405 Method Not Allowed` with the plain-text body `method not allowed`.
+| Status | Body |
+| --- | --- |
+| `400` | `{"error":"invalid multipart form"}` when the body is not multipart form data |
+| `400` | `{"error":"missing file field"}` when `file` is absent |
+| `404` | `{"error":"no match"}` when AudD finds no match |
+| `502` | `{"error":"recognition failed"}` when AudD returns an error |
+| `405` | plain text `method not allowed` for any method other than `POST` |
 
 Paths other than `/health` and `/v1/recognize` receive `404 Not Found`.
 
