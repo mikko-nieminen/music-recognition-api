@@ -19,6 +19,6 @@ func handleHealth(logger *logging.Logger) http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 
-		json.NewEncoder(w).Encode(Response{Status: "ok", Version: "0.1.0"})
+		json.NewEncoder(w).Encode(Response{Status: "ok", Version: "0.2.0"})
 	})
 }
