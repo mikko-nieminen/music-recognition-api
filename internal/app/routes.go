@@ -14,4 +14,6 @@ func addRoutes(mux *http.ServeMux, logger *logging.Logger, audd *audd.Client) {
 	mux.Handle("/health", handleHealth(logger))
 
 	mux.Handle("/v1/recognize", handleRecognize(logger, audd))
+	mux.Handle("/openapi.json", handleOpenAPI())
+	mux.Handle("/docs/", handleSwaggerUI())
 }

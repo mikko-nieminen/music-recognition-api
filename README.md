@@ -61,7 +61,11 @@ A match returns JSON. Empty fields are omitted.
 | `502` | `{"error":"recognition failed"}` when AudD returns an error |
 | `405` | plain text `method not allowed` for any method other than `POST` |
 
-Paths other than `/health` and `/v1/recognize` receive `404 Not Found`.
+Unknown paths receive `404 Not Found`.
+
+### Swagger UI
+
+Open `http://localhost:8080/docs/` to explore and try the API. The UI reads the OpenAPI document from `/openapi.json`. 
 
 ## Container image
 

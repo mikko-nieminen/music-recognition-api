@@ -37,7 +37,7 @@ func TestHandleHealth(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 
-	want := Response{Status: "ok", Version: "0.1.0"}
+	want := Response{Status: "ok", Version: "0.2.0"}
 	if got != want {
 		t.Errorf("body = %+v, want %+v", got, want)
 	}
