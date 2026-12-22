@@ -21,6 +21,7 @@ func TestAddRoutes(t *testing.T) {
 	}{
 		{name: "health", method: http.MethodGet, path: "/health", expected: http.StatusOK},
 		{name: "swagger ui", method: http.MethodGet, path: "/docs/", expected: http.StatusOK},
+		{name: "swagger ui", method: http.MethodGet, path: "/docs/missing", expected: http.StatusNotFound},
 		{name: "open api spec", method: http.MethodGet, path: "/openapi.json", expected: http.StatusOK},
 		{name: "unknown", method: http.MethodGet, path: "/missing", expected: http.StatusNotFound},
 	}
